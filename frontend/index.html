@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MineGuard AI | Predictive Maintenance</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #080d18;
+    color: #ffffff;
+    padding: 30px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: #42e8a5;
+}
+
+.status {
+    color: #42e8a5;
+    background: #102c29;
+    padding: 10px 16px;
+    border-radius: 20px;
+}
+
+h1 {
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #94a3b8;
+    margin-bottom: 30px;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 25px;
+}
+
+.card {
+    background: #111a2b;
+    padding: 25px;
+    border: 1px solid #26344b;
+    border-radius: 15px;
+}
+
+.card h2 {
+    margin-bottom: 22px;
+    color: #42e8a5;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: #aab7ca;
+    font-size: 14px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    background: #080d18;
+    border: 1px solid #34445e;
+    border-radius: 8px;
+    color: white;
+    outline: none;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 25px;
+    background: #42e8a5;
+    color: #07130f;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #25c98a;
+}
+
+.result {
+    text-align: center;
+}
+
+.probability {
+    font-size: 55px;
+    font-weight: bold;
+    margin: 30px 0 10px;
+    color: #42e8a5;
+}
+
+.risk {
+    display: inline-block;
+    padding: 10px 25px;
+    border-radius: 20px;
+    background: #173b31;
+    color: #42e8a5;
+    font-weight: bold;
+}
+
+.recommendation {
+    margin-top: 25px;
+    padding: 18px;
+    background: #080d18;
+    border-radius: 10px;
+    color: #b9c5d6;
+    line-height: 1.6;
+}
+
+.hidden {
+    display: none;
+}
+
+.error {
+    color: #ff7777;
+    margin-top: 15px;
+}
+
+@media(max-width: 800px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 500px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">⚙ MINEGUARD AI</div>
+    <div class="status">● SYSTEM READY</div>
+</header>
+
+<h1>Mining Equipment Intelligence</h1>
+<p class="subtitle">
+    AI-powered predictive maintenance and equipment failure risk analysis.
+</p>
+
+<div class="container">
+
+<div class="card">
+    <h2>Machine Sensor Parameters</h2>
+
+    <form id="predictionForm">
+
+    <div class="form-grid">
+
+        <div>
+            <label>Machine Type</label>
+            <select id="machine_type">
+                <option value="L">Low (L)</option>
+                <option value="M">Medium (M)</option>
+                <option value="H">High (H)</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Air Temperature (K)</label>
+            <input id="air_temperature" type="number" value="300" step="any" required>
+        </div>
+
+        <div>
+            <label>Process Temperature (K)</label>
+            <input id="process_temperature" type="number" value="310" step="any" required>
+        </div>
+
+        <div>
+            <label>Rotational Speed (RPM)</label>
+            <input id="rotational_speed" type="number" value="1500" step="any" required>
+        </div>
+
+        <div>
+            <label>Torque (Nm)</label>
+            <input id="torque" type="number" value="40" step="any" required>
+        </div>
+
+        <div>
+            <label>Tool Wear (Minutes)</label>
+            <input id="tool_wear" type="number" value="100" step="any" required>
+        </div>
+
+    </div>
+
+    <button type="submit" id="predictButton">
+        ANALYZE MACHINE FAILURE RISK →
+    </button>
+
+    </form>
+
+    <div class="error" id="error"></div>
+</div>
+
+<div class="card result">
+    <h2>Prediction Results</h2>
+
+    <div id="placeholder">
+        <p style="color:#94a3b8; margin-top:50px;">
+            Enter sensor parameters and run the analysis.
+        </p>
+    </div>
+
+    <div id="result" class="hidden">
+
+        <div class="probability" id="probability">0%</div>
+
+        <p style="color:#94a3b8; margin-bottom:20px;">
+            FAILURE PROBABILITY
+        </p>
+
+        <div class="risk" id="risk">LOW RISK</div>
+
+        <div class="recommendation" id="recommendation"></div>
+
+    </div>
+</div>
+
+</div>
+
+<script>
+const form = document.getElementById("predictionForm");
+
+form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const button = document.getElementById("predictButton");
+    const error = document.getElementById("error");
+
+    button.disabled = true;
+    button.innerText = "ANALYZING...";
+    error.innerText = "";
+
+    const payload = {
+        machine_type: document.getElementById("machine_type").value,
+        air_temperature: Number(document.getElementById("air_temperature").value),
+        process_temperature: Number(document.getElementById("process_temperature").value),
+        rotational_speed: Number(document.getElementById("rotational_speed").value),
+        torque: Number(document.getElementById("torque").value),
+        tool_wear: Number(document.getElementById("tool_wear").value)
+    };
+
+    try {
+
+        const response = await fetch("/api/predict", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.detail || "Prediction failed");
+        }
+
+        document.getElementById("placeholder").classList.add("hidden");
+        document.getElementById("result").classList.remove("hidden");
+
+        document.getElementById("probability").innerText =
+            data.failure_probability + "%";
+
+        const risk = document.getElementById("risk");
+
+        risk.innerText = data.risk_level + " RISK";
+
+        risk.style.color =
+            data.risk_level === "HIGH" ? "#ff7777" :
+            data.risk_level === "MEDIUM" ? "#ffc857" : "#42e8a5";
+
+        document.getElementById("recommendation").innerText =
+            data.recommendation;
+
+    } catch (err) {
+
+        error.innerText = err.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.innerText = "ANALYZE MACHINE FAILURE RISK →";
+
+    }
+
+});
+</script>
+
+</body>
+</html>

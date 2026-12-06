@@ -1,0 +1,13 @@
+{
+    "model": "XGBoost",
+    "threshold": 0.25,
+    "features": [
+        "Type",
+        "Air temperature [K]",
+        "Process temperature [K]",
+        "Rotational speed [rpm]",
+        "Torque [Nm]",
+        "Tool wear [min]"
+    ],
+    "dataset": "AI4I 2020 Predictive Maintenance Dataset"
+}
